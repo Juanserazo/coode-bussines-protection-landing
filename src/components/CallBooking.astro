@@ -1,0 +1,46 @@
+---
+const teams = [
+  { code: "CO", name: "Equipo Colombia", display: "+57 311 224 0290", number: "573112240290" },
+  { code: "MX", name: "Equipo México", display: "+52 558 022 9478", number: "525580229478" },
+];
+const message = encodeURIComponent("Hola, equipo de COODE. Quisiera agendar una llamada para conocer el piloto de 30 días de COODE Bussines Protection.");
+---
+
+<dialog class="booking" id="booking" aria-labelledby="booking-title" aria-describedby="booking-description">
+  <div class="booking-panel">
+    <form method="dialog" class="booking-close">
+      <button type="submit" aria-label="Cerrar agendamiento" autofocus>×</button>
+    </form>
+    <p class="eyebrow">Agendar por WhatsApp</p>
+    <h2 id="booking-title">¿Con qué equipo prefieres hablar?</h2>
+    <p id="booking-description">Elige Colombia o México para abrir el chat con el equipo de COODE y coordinar la llamada.</p>
+    <div class="booking-teams">
+      {teams.map((team) => (
+        <a href={`https://wa.me/${team.number}?text=${message}`} target="_blank" rel="noopener noreferrer">
+          <span class="team-code" aria-hidden="true">{team.code}</span>
+          <strong>{team.name}</strong>
+          <span class="team-number">{team.display}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const booking = document.getElementById("booking");
+  if (booking instanceof HTMLDialogElement) {
+    let opener: HTMLElement | null = null;
+    for (const trigger of document.querySelectorAll<HTMLButtonElement>("[data-book-call]")) {
+      trigger.addEventListener("click", () => {
+        const menu = trigger.closest("details");
+        opener = menu?.querySelector("summary") ?? trigger;
+        if (menu) menu.open = false;
+        booking.showModal();
+      });
+    }
+    booking.addEventListener("close", () => opener?.focus());
+    booking.addEventListener("click", (event) => {
+      if (event.target === booking) booking.close();
+    });
+  }
+</script>

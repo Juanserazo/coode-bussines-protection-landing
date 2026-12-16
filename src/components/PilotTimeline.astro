@@ -1,0 +1,50 @@
+---
+const stages = [
+  {
+    date: "Día 0",
+    title: "Escanear",
+    summary: "Confirmamos tu dominio y el alcance.",
+    detail: "Identificamos el dominio y el sitio, confirmamos el alcance autorizado y guardamos el primer diagnóstico externo como línea base.",
+    output: "Alcance acordado y diagnóstico inicial.",
+  },
+  {
+    date: "Primera semana",
+    title: "Reportar",
+    summary: "Revisamos los hallazgos contigo.",
+    detail: "Acordamos hasta tres acciones prioritarias con tu equipo. Cada acción queda asignada a un responsable y a una fecha límite.",
+    output: "Hallazgos priorizados, responsable y fecha acordada.",
+  },
+  {
+    date: "Días 7 y 14",
+    title: "Solventar",
+    summary: "Tu administrador aplica los cambios acordados.",
+    detail: "Tu administrador aplica los cambios aprobados. COODE guía la corrección y repite las pruebas de los controles que se reporten como listos.",
+    output: "Avance y evidencia por acción.",
+  },
+  {
+    date: "Día 30",
+    title: "Verificar y monitorear",
+    summary: "Comparamos los resultados con la línea base.",
+    detail: "Comparamos una nueva revisión con la línea base. Documentamos qué se verificó, qué sigue pendiente y si reapareció algún hallazgo. Acordamos los siguientes pasos.",
+    output: "Informe de cierre con el antes y el después.",
+  },
+];
+---
+
+<ol class="timeline">
+  {stages.map((stage, index) => (
+    <li data-scroll-reveal="block">
+      <details name="pilot-stage" open={index === 0}>
+        <summary>
+          <span class="time">{stage.date}</span>
+          <span class="stage-title">{stage.title}</span>
+          <span class="stage-summary">{stage.summary}</span>
+        </summary>
+        <div class="stage-note">
+          <p>{stage.detail}</p>
+          <p class="stage-output"><strong>Entregable</strong> {stage.output}</p>
+        </div>
+      </details>
+    </li>
+  ))}
+</ol>
