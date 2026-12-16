@@ -1,4 +1,6 @@
 ---
+import { assetUrl } from "../utils/asset-url.js";
+
 const snapshots = [
   {
     id: "before",
@@ -47,9 +49,9 @@ const snapshots = [
     {snapshots.map((snapshot) => (
       <article class:list={["comparison-panel", snapshot.id]} id={`panel-${snapshot.id}`}
         aria-labelledby={`report-title-${snapshot.id}`}>
-        <a class="comparison-preview" href={`/assets/${snapshot.pdf}`} target="_blank" rel="noopener"
+        <a class="comparison-preview" href={assetUrl(snapshot.pdf)} target="_blank" rel="noopener"
           aria-label={`${snapshot.link} en otra pestaña`}>
-          <img src={`/assets/${snapshot.image}`} alt={`Portada del informe de ${snapshot.day.toLowerCase()}`}
+          <img src={assetUrl(snapshot.image)} alt={`Portada del informe de ${snapshot.day.toLowerCase()}`}
             width="706" height="913" loading="lazy" />
         </a>
         <div class="comparison-copy">
@@ -60,7 +62,7 @@ const snapshots = [
             <div><dt>SPF</dt><dd data-tone={snapshot.spf.tone}>{snapshot.spf.label}</dd></div>
             <div><dt>DMARC</dt><dd data-tone={snapshot.dmarc.tone}>{snapshot.dmarc.label}</dd></div>
           </dl>
-          <a class="document-link" href={`/assets/${snapshot.pdf}`} target="_blank" rel="noopener">{snapshot.link}<span>PDF</span></a>
+          <a class="document-link" href={assetUrl(snapshot.pdf)} target="_blank" rel="noopener">{snapshot.link}<span>PDF</span></a>
         </div>
       </article>
     ))}

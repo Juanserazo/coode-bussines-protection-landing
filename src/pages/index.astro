@@ -6,6 +6,7 @@ import PilotTimeline from "../components/PilotTimeline.astro";
 import ReportComparison from "../components/ReportComparison.astro";
 import ServiceScope from "../components/ServiceScope.astro";
 import WhatsAppIcon from "../components/WhatsAppIcon.astro";
+import { assetUrl } from "../utils/asset-url.js";
 import "../styles/global.css";
 ---
 
@@ -16,7 +17,7 @@ import "../styles/global.css";
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ciberseguridad gestionada para PyMEs de Colombia y México. Empieza por un diagnóstico de correo y web, con acciones priorizadas y seguimiento de 30 días.">
   <meta name="theme-color" content="#0A1628">
-  <link rel="icon" type="image/png" href="/assets/coode_icon.png">
+  <link rel="icon" type="image/png" href={assetUrl("coode_icon.png")}>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">

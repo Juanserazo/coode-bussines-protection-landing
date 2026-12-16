@@ -1,12 +1,16 @@
+import { env } from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 
 const previewOrigin = "http://127.0.0.1:4400";
+const basePath = env.PAGES_SITE_URL ? new URL(env.PAGES_SITE_URL).pathname : "/";
+const baseURL = new URL(basePath, previewOrigin);
+if (!baseURL.pathname.endsWith("/")) baseURL.pathname += "/";
 
 export default defineConfig({
   testDir: "./tests",
   globalSetup: "./tests/preview.js",
   use: {
-    baseURL: previewOrigin,
+    baseURL: baseURL.href,
     reducedMotion: "reduce",
   },
   projects: [
