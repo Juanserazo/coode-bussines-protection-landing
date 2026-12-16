@@ -1,0 +1,53 @@
+---
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+import { assetUrl } from "../utils/asset-url.js";
+---
+
+<header class="top">
+  <div class="shell top-inner">
+    <a class="brand" href="#inicio" aria-label="COODE Bussines Protection, inicio">
+      <img src={assetUrl("coode_icon.png")} width="1143" height="675" alt="" />
+      <span class="wordmark">coode<span>.</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Navegación principal">
+      <a href="#piloto">El piloto</a>
+      <a href="#controles">Qué revisamos</a>
+      <a href="#alcance">Alcance</a>
+      <a href="#informes">Informes</a>
+      <a href="#solicitar">Contacto</a>
+    </nav>
+    <button class="button button-small desktop-cta" type="button" data-book-call>
+      <WhatsAppIcon />
+      Agendar llamada
+    </button>
+    <details class="mobile-nav">
+      <summary aria-label="Menú"><span aria-hidden="true"></span></summary>
+      <nav aria-label="Navegación móvil">
+        <a href="#piloto">El piloto</a>
+        <a href="#controles">Qué revisamos</a>
+        <a href="#alcance">Alcance</a>
+        <a href="#informes">Informes</a>
+        <a href="#solicitar">Contacto</a>
+        <button class="button" type="button" data-book-call>
+          <WhatsAppIcon />
+          Agendar llamada
+        </button>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector(".mobile-nav");
+  if (menu instanceof HTMLDetailsElement) {
+    for (const link of menu.querySelectorAll("a")) {
+      link.addEventListener("click", () => { menu.open = false; });
+    }
+    menu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>

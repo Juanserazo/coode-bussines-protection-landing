@@ -32,6 +32,21 @@ npm run test:e2e
 
 On Linux, run `npx playwright install --with-deps chromium` if browser system dependencies are missing.
 
+## Staging deployment
+
+The staging branch publishes the Astro build to GitHub Pages on each push. In GitHub, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. If the `github-pages` environment restricts deployment branches, allow `staging`.
+
+The deployment workflow gets the public site URL from GitHub Pages and uses its path to build the site. Open the URL shown by the deploy job once it completes.
+
+To run a local build and browser tests with the GitHub Pages path, use the following PowerShell commands after installing Chromium.
+
+```powershell
+$env:PAGES_SITE_URL = 'https://juanserazo.github.io/coode-bussines-protection-landing/'
+npm run build
+npm run test:e2e
+Remove-Item Env:PAGES_SITE_URL
+```
+
 ## Project files
 
 - `src/components/SiteHeader.astro` contains the desktop navigation and mobile menu.
