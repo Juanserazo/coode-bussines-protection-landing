@@ -44,6 +44,6 @@ On Linux, run `npx playwright install --with-deps chromium` if browser system de
 - `src/scripts/contact.js` prepares the email draft.
 - `public/assets/` contains the two sample PDFs and their covers.
 
-The contact form prepares a draft addressed to `omar@coode.tech` for the visitor to review and send from their email application.
+The contact form opens a draft addressed to the COODE team so the visitor can review and send it from their email application.
 
 The booking buttons open a WhatsApp draft for the team selected by the visitor. The logo and contact details are from [COODE Software Solutions](https://www.coode.tech/).
