@@ -1,11 +1,12 @@
 ---
 import WhatsAppIcon from "./WhatsAppIcon.astro";
+import { assetUrl } from "../utils/asset-url.js";
 ---
 
 <header class="top">
   <div class="shell top-inner">
     <a class="brand" href="#inicio" aria-label="COODE Bussines Protection, inicio">
-      <img src="/assets/coode_icon.png" width="1143" height="675" alt="" />
+      <img src={assetUrl("coode_icon.png")} width="1143" height="675" alt="" />
       <span class="wordmark">coode<span>.</span></span>
     </a>
     <nav class="desktop-nav" aria-label="Navegación principal">
