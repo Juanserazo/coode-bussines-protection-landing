@@ -1,0 +1,271 @@
+---
+import SiteFooter from "../components/SiteFooter.astro";
+import { assetUrl } from "../utils/asset-url.js";
+import { siteRoot } from "../utils/portal.js";
+import "../styles/global.css";
+import "../styles/portal.css";
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV && import.meta.env.PUBLIC_PORTAL_ENABLED !== "true") return [];
+  return [{ params: { area: "portal" } }, { params: { area: "operacion" } }];
+}
+
+const staff = Astro.params.area === "operacion";
+const title = staff ? "Consola COODE" : "Portal de seguridad";
+const sections = [
+  ["resumen", "Resumen"],
+  ["diagnosticos", "Diagnósticos"],
+  ["dominios", "Dominios"],
+  ["empresa", "Empresa"],
+  ["inventario", "Tiendas"],
+  ["cuenta", "Mi cuenta"],
+];
+---
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href={assetUrl("coode_icon.png")}>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>{title} | COODE Bussines Protection</title>
+  <script is:inline>
+    (() => {
+      const key = "coode-portal-theme";
+      const system = window.matchMedia("(prefers-color-scheme: dark)");
+      let preference = "system";
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved === "light" || saved === "dark") preference = saved;
+      } catch { /* The controls still work when storage is unavailable. */ }
+      const apply = () => {
+        const dark = preference === "dark" || (preference === "system" && system.matches);
+        document.documentElement.dataset.portalTheme = dark ? "dark" : "light";
+        document.getElementById("portal-theme")?.setAttribute("aria-checked", String(dark));
+      };
+      apply();
+      system.addEventListener("change", apply);
+      document.addEventListener("DOMContentLoaded", () => {
+        const toggle = document.getElementById("portal-theme");
+        if (!toggle) return;
+        apply();
+        toggle.addEventListener("click", () => {
+          preference = toggle.getAttribute("aria-checked") === "true" ? "light" : "dark";
+          try { localStorage.setItem(key, preference); }
+          catch { /* Keep the selected theme for the current page. */ }
+          apply();
+        });
+      }, { once: true });
+    })();
+  </script>
+</head>
+<body class="portal-page">
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href={siteRoot} aria-label="COODE Bussines Protection, inicio">
+        <img src={assetUrl("coode_icon.png")} width="1143" height="675" alt="">
+        <span class="wordmark">coode<span>.</span></span>
+      </a>
+      <div class="portal-header-actions">
+        <a class="portal-home-link" href={staff ? siteRoot + "portal/" : siteRoot}>{staff ? "Portal del cliente" : "Inicio"}</a>
+        <button id="portal-theme" class="portal-theme-switch" type="button" role="switch" aria-label="Modo oscuro" aria-checked="false" title="Cambiar tema">
+          <svg class="portal-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+          </svg>
+          <svg class="portal-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M20.6 15.1A8.75 8.75 0 0 1 8.9 3.4 8.75 8.75 0 1 0 20.6 15.1Z" />
+          </svg>
+        </button>
+        <button type="button" class="button button-outline button-small" id="sign-out" hidden>Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="shell portal-main" data-area={staff ? "operations" : "customer"} data-operations-url={`${siteRoot}operacion/`}>
+    <div class="section-head">
+      <p class="eyebrow">Seguridad 360</p>
+      <h1>{title}</h1>
+      <p>{staff ? "Supervisa el inventario, los avisos y los informes de las empresas." : "Revisa el correo y el sitio de un dominio en un solo diagnóstico."}</p>
+    </div>
+    <p id="portal-message" role="status" aria-live="polite"></p>
+    <noscript><p>Activa JavaScript para cargar el portal.</p></noscript>
+
+    <section id="access" class="portal-card" hidden>
+      <h2>{staff ? "Acceso interno" : "Ingresa o crea una cuenta"}</h2>
+      <p>{staff ? "Usa tu cuenta interna de COODE." : "Keycloak gestiona el inicio de sesión. Después podrás registrar tu empresa."}</p>
+      <a class="button" href={staff ? "/api/auth/login?area=operations" : "/api/auth/login"}>Continuar con Keycloak</a>
+    </section>
+
+    <div id="workspace" class:list={[!staff && "portal-workspace"]} hidden>
+      {staff ? <p id="workspace-summary" class="portal-meta"></p> : (
+        <aside class="portal-sidebar">
+          <div class="portal-workspace-identity">
+            <p id="workspace-summary"></p>
+            <p id="workspace-role" class="portal-meta"></p>
+          </div>
+          <nav id="portal-navigation" class="portal-navigation" aria-label="Panel de mi empresa" hidden>
+            <a href="#registro" data-portal-link="registro">Configurar empresa</a>
+            {sections.map(([id, label]) => <a href={"#" + id} data-portal-link={id}>{label}</a>)}
+          </nav>
+        </aside>
+      )}
+      <div class="portal-workspace-content">
+      {!staff && (
+        <>
+        <section id="registro" data-portal-panel="registro" tabindex="-1" hidden>
+        <form id="register-company" class="portal-card portal-fields">
+          <h2>Registrar empresa</h2>
+          <label>Empresa<input name="company_name" autocomplete="organization" maxlength="120" required></label>
+          <button class="button">Crear empresa</button>
+        </form>
+        <form id="join-company" class="portal-card portal-fields">
+          <h2>Unirme con una invitación</h2>
+          <label>Código de invitación<input name="code" autocomplete="off" maxlength="128" required></label>
+          <button class="button button-outline">Unirme a la empresa</button>
+        </form>
+        </section>
+        <section id="resumen" data-portal-panel="resumen" tabindex="-1" hidden>
+          <div class="portal-card portal-overview">
+            <div>
+              <h2>Resumen de seguridad</h2>
+              <p>Revisa tu actividad reciente y abre los informes de tu empresa.</p>
+            </div>
+            <a id="overview-action" class="button" href="#diagnosticos">Nuevo diagnóstico</a>
+          </div>
+          <div class="portal-dashboard-links">
+            <a href="#diagnosticos"><strong>Último diagnóstico</strong><span id="dashboard-diagnostic">Aún no hay un diagnóstico guardado.</span></a>
+            <a href="#dominios"><strong>Dominios</strong><span id="dashboard-domains">Aún no hay dominios activos.</span></a>
+            <a href="#empresa"><strong>Empresa</strong><span>Datos de la empresa e integrantes.</span></a>
+          </div>
+        </section>
+        <section id="cuenta" data-portal-panel="cuenta" tabindex="-1" hidden>
+          <div class="portal-card portal-detail">
+            <h2>Mi cuenta</h2>
+            <dl class="portal-profile">
+              <div><dt>Usuario</dt><dd id="profile-username"></dd></div>
+              <div><dt>Acceso</dt><dd id="profile-role"></dd></div>
+            </dl>
+            <p class="portal-meta">Keycloak administra tu perfil y las credenciales de inicio de sesión.</p>
+            <a id="manage-account" class="button button-outline" target="_blank" rel="noopener" hidden>Gestionar acceso en Keycloak</a>
+          </div>
+        </section>
+        <section id="diagnosticos" data-portal-panel="diagnosticos" tabindex="-1" hidden>
+        <section id="public-diagnostic" class="portal-card portal-detail" hidden>
+          <h2>Diagnóstico puntual</h2>
+          <p class="portal-meta">Consulta registros públicos y comprueba HTTPS. Puedes usar example.com sin publicar un registro TXT.</p>
+          <form id="public-diagnostic-form" class="portal-fields">
+            <div class="portal-diagnostic-targets">
+              <label>Dominio de correo
+                <input name="domain" maxlength="254" value="example.com" spellcheck="false" autocapitalize="none" required>
+              </label>
+              <label>Sitio web <span class="portal-meta">Opcional</span>
+                <input name="web_host" maxlength="254" spellcheck="false" autocapitalize="none" placeholder="Usa el mismo dominio">
+              </label>
+            </div>
+            <fieldset class="portal-options">
+              <legend>Qué quieres revisar</legend>
+              <label class="portal-permission"><input type="checkbox" name="controls" value="mx" checked> MX · Recepción de correo</label>
+              <label class="portal-permission"><input type="checkbox" name="controls" value="spf" checked> SPF · Remitentes autorizados</label>
+              <label class="portal-permission"><input type="checkbox" name="controls" value="dmarc" checked> DMARC · Política de correo</label>
+              <label class="portal-permission"><input type="checkbox" name="controls" value="tls" checked> TLS · Certificado y vigencia</label>
+              <label class="portal-permission"><input type="checkbox" name="controls" value="https" checked> HTTPS · Respuesta del sitio</label>
+            </fieldset>
+            <button class="button" type="submit">Ejecutar diagnóstico</button>
+            <p id="public-diagnostic-status" class="portal-feedback" role="status"></p>
+          </form>
+          <div id="public-diagnostic-result"></div>
+          <details id="public-diagnostic-history" class="portal-review-options" hidden>
+            <summary>Diagnósticos anteriores</summary>
+            <ul id="public-diagnostic-list"></ul>
+          </details>
+        </section>
+        </section>
+        <section id="dominios" data-portal-panel="dominios" tabindex="-1" hidden>
+        <section id="web-onboarding" class="portal-card portal-detail" hidden>
+          <h2>Activos de mi empresa</h2>
+          <details id="register-domain">
+            <summary>Añadir tu primer dominio</summary>
+            <form id="add-web-asset" class="portal-fields">
+              <label for="asset-hostname">Dominio de tu sitio</label>
+              <input id="asset-hostname" name="hostname" placeholder="www.tuempresa.com" spellcheck="false" autocapitalize="none" aria-describedby="asset-hostname-help" maxlength="254" required>
+              <small id="asset-hostname-help" class="portal-meta">Escribe el nombre que administras, sin https:// ni rutas.</small>
+              <label class="portal-permission"><input type="checkbox" name="authorized" required> Tengo autorización para revisar este dominio.</label>
+              <button class="button">Añadir dominio</button>
+            </form>
+          </details>
+          <div id="web-assets"></div>
+          <details id="retired-domains" class="portal-review-options" hidden>
+            <summary>Dominios retirados</summary>
+            <p class="portal-meta">Aquí quedan los dominios retirados y sus informes anteriores.</p>
+            <div id="retired-domain-list"></div>
+          </details>
+        </section>
+        </section>
+        <section id="empresa" data-portal-panel="empresa" tabindex="-1" hidden>
+          <section class="portal-card portal-detail">
+            <h2>Datos de mi empresa</h2>
+            <p id="company-profile-name"></p>
+            <form id="rename-company" class="portal-fields" hidden>
+              <label>Nombre de la empresa<input name="company_name" autocomplete="organization" maxlength="120" required></label>
+              <button class="button" type="submit">Guardar nombre</button>
+              <p id="company-profile-message" class="portal-feedback" role="status"></p>
+            </form>
+          </section>
+        <section id="team-onboarding" class="portal-card portal-detail" hidden>
+          <h2>Usuarios y permisos</h2>
+          <p class="portal-meta">Invita a alguien para consultar los activos y los informes. La administración pertenece al propietario de la empresa.</p>
+          <div id="team-members"></div>
+          <button type="button" class="button button-outline" id="invite-member">Crear invitación de solo lectura</button>
+          <div id="invite-code" aria-live="polite"></div>
+        </section>
+        </section>
+        </>
+      )}
+      {staff && (
+        <section class="portal-card portal-detail">
+          <h2>Dominios registrados</h2>
+          <div id="operations-web-assets"></div>
+        </section>
+      )}
+      <section id={staff ? undefined : "inventario"} data-portal-panel={staff ? undefined : "inventario"} tabindex={staff ? undefined : "-1"} hidden={!staff}>
+      <details id="store-inventory" class="portal-card portal-detail" open>
+        <summary>Seguridad de tiendas</summary>
+        {!staff && (
+        <form id="connect-store" class="portal-card portal-fields" hidden>
+          <h2>Conectar inventario de tienda</h2>
+          <label>Nombre de la tienda<input name="name" maxlength="120" required></label>
+          <label>Fuente de inventario
+            <select name="scenario">
+              <option value="">Fuente autorizada mediante clave</option>
+              <option value="affected">Tienda A · pendiente de corrección</option>
+              <option value="patched">Tienda B · corrección acreditada</option>
+              <option value="unknown">Tienda C · versión sin confirmar</option>
+            </select>
+          </label>
+          <label class="portal-permission">
+            <input name="authorized" type="checkbox" required>
+            Tengo autorización para compartir el inventario de esta tienda.
+          </label>
+          <button class="button">Autorizar inventario</button>
+        </form>
+        )}
+        <div id="asset-list" class="portal-grid portal-detail" aria-label="Tiendas conectadas"></div>
+        <section id="asset-detail" class="portal-card portal-detail" hidden></section>
+      </details>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter contactHref={siteRoot + "#solicitar"} />
+  <script>
+    import "../scripts/portal";
+  </script>
+</body>
+</html>

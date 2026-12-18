@@ -7,6 +7,7 @@ import ReportComparison from "../components/ReportComparison.astro";
 import ServiceScope from "../components/ServiceScope.astro";
 import WhatsAppIcon from "../components/WhatsAppIcon.astro";
 import { assetUrl } from "../utils/asset-url.js";
+import { portalEnabled, siteRoot } from "../utils/portal.js";
 import "../styles/global.css";
 ---
 
@@ -38,6 +39,7 @@ import "../styles/global.css";
           <div class="actions">
             <a class="button" href="#solicitar">Solicitar diagnóstico</a>
             <a class="button button-outline" href="#informes">Ver informes de ejemplo</a>
+            {portalEnabled && <a class="button button-outline" href={`${siteRoot}portal/`}>Entrar al portal</a>}
           </div>
           <dl class="hero-facts">
             <div><dt>30 días</dt><dd>de seguimiento</dd></div>

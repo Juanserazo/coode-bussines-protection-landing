@@ -1,6 +1,7 @@
 ---
 import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { assetUrl } from "../utils/asset-url.js";
+import { portalEnabled, siteRoot } from "../utils/portal.js";
 ---
 
 <header class="top">
@@ -16,10 +17,13 @@ import { assetUrl } from "../utils/asset-url.js";
       <a href="#informes">Informes</a>
       <a href="#solicitar">Contacto</a>
     </nav>
-    <button class="button button-small desktop-cta" type="button" data-book-call>
-      <WhatsAppIcon />
-      Agendar llamada
-    </button>
+    <div class="header-actions desktop-cta">
+      {portalEnabled && <a class="button button-small button-outline" href={siteRoot + "portal/"}>Entrar al portal</a>}
+      <button class="button button-small" type="button" data-book-call>
+        <WhatsAppIcon />
+        Agendar llamada
+      </button>
+    </div>
     <details class="mobile-nav">
       <summary aria-label="Menú"><span aria-hidden="true"></span></summary>
       <nav aria-label="Navegación móvil">
@@ -28,10 +32,13 @@ import { assetUrl } from "../utils/asset-url.js";
         <a href="#alcance">Alcance</a>
         <a href="#informes">Informes</a>
         <a href="#solicitar">Contacto</a>
-        <button class="button" type="button" data-book-call>
-          <WhatsAppIcon />
-          Agendar llamada
-        </button>
+        <div class="header-actions">
+          {portalEnabled && <a class="button button-outline" href={siteRoot + "portal/"}>Entrar al portal</a>}
+          <button class="button" type="button" data-book-call>
+            <WhatsAppIcon />
+            Agendar llamada
+          </button>
+        </div>
       </nav>
     </details>
   </div>
