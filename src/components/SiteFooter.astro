@@ -1,0 +1,23 @@
+---
+import { assetUrl } from "../utils/asset-url.js";
+
+const { contactHref = "#solicitar" } = Astro.props;
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-copyright">
+      <a class="footer-logo" href="https://www.coode.tech/" aria-label="COODE Software Solutions">
+        <img src={assetUrl("coode_icon.png")} width="1143" height="675" alt="">
+      </a>
+      <span>© {year} COODE Software Solutions</span>
+    </div>
+
+    <nav class="footer-links" aria-label="Enlaces del pie de página">
+      <span><span aria-hidden="true">🇨🇴</span> Colombia · <span aria-hidden="true">🇲🇽</span> México</span>
+      <a href="https://www.linkedin.com/company/coode-sw/posts/?feedView=all" target="_blank" rel="noopener">LinkedIn</a>
+      <a href={contactHref}>Contacto</a>
+    </nav>
+  </div>
+</footer>

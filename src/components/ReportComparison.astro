@@ -1,0 +1,70 @@
+---
+import { assetUrl } from "../utils/asset-url.js";
+
+const snapshots = [
+  {
+    id: "before",
+    day: "Día 0",
+    title: "Diagnóstico inicial",
+    description: "La línea base registra qué observamos y cuáles son las acciones sugeridas.",
+    pdf: "diagnostico-example-com.pdf",
+    image: "diagnostico-portada.png",
+    link: "Abrir diagnóstico inicial",
+    spf: { label: "Requiere revisión", tone: "review" },
+    dmarc: { label: "Requiere revisión", tone: "review" },
+  },
+  {
+    id: "after",
+    day: "Día 30",
+    title: "Seguimiento de correcciones",
+    description: "El cierre muestra qué corrección se verificó y qué hallazgo volvió a aparecer.",
+    pdf: "seguimiento-dia-30.pdf",
+    image: "seguimiento-portada.png",
+    link: "Abrir seguimiento del día 30",
+    spf: { label: "Verificada", tone: "verified" },
+    dmarc: { label: "Reabierta", tone: "review" },
+  },
+];
+---
+
+<fieldset class="comparison" data-scroll-reveal="block">
+  <legend class="visually-hidden">Selecciona un informe para comparar</legend>
+  {snapshots.map((snapshot, index) => (
+    <Fragment>
+      <input
+        class="visually-hidden comparison-input"
+        type="radio"
+        name="report-view"
+        id={snapshot.id}
+        checked={index === 0}
+        aria-controls={`panel-${snapshot.id}`}
+      />
+      <label class="comparison-tab" for={snapshot.id}>
+        <strong>{snapshot.day}</strong>
+        <span>{snapshot.id === "before" ? "Antes" : "Después"}</span>
+      </label>
+    </Fragment>
+  ))}
+  <div class="comparison-panels">
+    {snapshots.map((snapshot) => (
+      <article class:list={["comparison-panel", snapshot.id]} id={`panel-${snapshot.id}`}
+        aria-labelledby={`report-title-${snapshot.id}`}>
+        <a class="comparison-preview" href={assetUrl(snapshot.pdf)} target="_blank" rel="noopener"
+          aria-label={`${snapshot.link} en otra pestaña`}>
+          <img src={assetUrl(snapshot.image)} alt={`Portada del informe de ${snapshot.day.toLowerCase()}`}
+            width="706" height="913" loading="lazy" />
+        </a>
+        <div class="comparison-copy">
+          <p class="time">{snapshot.day} · example.com</p>
+          <h3 id={`report-title-${snapshot.id}`}>{snapshot.title}</h3>
+          <p>{snapshot.description}</p>
+          <dl class="comparison-results">
+            <div><dt>SPF</dt><dd data-tone={snapshot.spf.tone}>{snapshot.spf.label}</dd></div>
+            <div><dt>DMARC</dt><dd data-tone={snapshot.dmarc.tone}>{snapshot.dmarc.label}</dd></div>
+          </dl>
+          <a class="document-link" href={assetUrl(snapshot.pdf)} target="_blank" rel="noopener">{snapshot.link}<span>PDF</span></a>
+        </div>
+      </article>
+    ))}
+  </div>
+</fieldset>
