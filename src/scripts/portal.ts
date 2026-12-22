@@ -16,6 +16,13 @@ type Asset = {
 type AssetDetail = Asset & {
   can_manage: boolean; history: Observation[];
   alerts: { opened_version: string; closed_version: string | null }[];
+  woocommerce_inventory?: {
+    id: number; observed_at: string; php_version: string; wordpress_version: string; woocommerce_version: string;
+    active_plugins: { key: string; name: string; version: string | null }[];
+    evaluation?: { notice_id: string; label: string; action: string; test_only: true } | null;
+    report_url?: string | null;
+  } | null;
+  woocommerce_reports?: { observed_at: string; label: string; report_url: string }[];
 };
 type Operations = { assets: Asset[]; companies: string[]; open_alerts: number; web_assets: OperationsWebAsset[] };
 type Connection = { id: number; token: string | null; ingest_url: string };
@@ -88,7 +95,7 @@ function button(text: string, action: () => Promise<void>) {
 const onboarding = createOnboarding({ api, item, button, showError });
 const publicDiagnostics = createPublicDiagnostics({ api, item, button });
 
-function pdf(observation: Observation, label: string) {
+function pdf(observation: Pick<Observation, "report_url">, label: string) {
   const link = item("a", label);
   link.href = observation.report_url;
   link.target = "_blank";
@@ -99,7 +106,7 @@ function pdf(observation: Observation, label: string) {
 function currentStatus(asset: Asset) {
   if (asset.revoked) return "Autorización revocada";
   if (asset.latest?.expired) return "Evidencia vencida";
-  return asset.latest?.status_label ?? "Esperando inventario";
+  return asset.latest?.status_label ?? (asset.scenario ? "Esperando inventario" : "Fuente de inventario autorizada");
 }
 
 function displayList(assets: Asset[]) {
@@ -118,13 +125,57 @@ function displayList(assets: Asset[]) {
 
 function displayAsset(asset: AssetDetail, connection?: Connection) {
   detail.hidden = false;
-  detail.replaceChildren(item("h2", asset.name), item("p", currentStatus(asset), "portal-meta"));
+  const inventory = asset.woocommerce_inventory;
+  detail.replaceChildren(
+    item("h2", asset.name),
+    item("p", inventory ? "Inventario de WooCommerce recibido" : currentStatus(asset), "portal-meta"),
+  );
   if (connection?.token) {
     detail.append(
       item("p", "Copia la clave ahora y configúrala como Bearer en tu fuente de inventario."),
       item("code", connection.token),
       item("p", `Endpoint autorizado ${connection.ingest_url}`, "portal-meta"),
+      item("p", `Para WooCommerce, usa el identificador de tienda ${asset.id} al enviar el inventario.`, "portal-meta"),
     );
+  }
+  if (inventory) {
+    const section = item("section", "", "portal-detail");
+    section.append(
+      item("h3", "Inventario de WooCommerce"),
+      item("p", `Leído el ${new Date(inventory.observed_at).toLocaleString("es-CO")}`, "portal-meta"),
+      item("p", `PHP ${inventory.php_version} · WordPress ${inventory.wordpress_version} · WooCommerce ${inventory.woocommerce_version}`),
+      item("h4", "Plugins activos"),
+    );
+    const plugins = item("ul", "");
+    for (const plugin of inventory.active_plugins) {
+      plugins.append(item("li", `${plugin.name} · ${plugin.version ?? "versión sin confirmar"}`));
+    }
+    section.append(plugins);
+    detail.append(section);
+    if (inventory.evaluation && inventory.report_url) {
+      const result = item("section", "", "portal-card portal-detail");
+      const reportLink = pdf({ report_url: inventory.report_url }, "Abrir informe de la tienda (PDF)");
+      reportLink.className = "button button-outline";
+      result.append(
+        item("h3", "Resultado de la revisión"),
+        item("p", `Boletín de prueba ${inventory.evaluation.notice_id}`, "portal-meta"),
+        item("h4", inventory.evaluation.label),
+        item("p", inventory.evaluation.action),
+        item("p", "Este escenario es una simulación y no indica una vulnerabilidad real.", "portal-meta"),
+        reportLink,
+      );
+      detail.append(result);
+    }
+    const previousReports = asset.woocommerce_reports?.filter((report) => report.report_url !== inventory.report_url);
+    if (previousReports?.length) {
+      const reports = item("ul", "");
+      for (const report of previousReports) {
+        const row = item("li", `${new Date(report.observed_at).toLocaleString("es-CO")} · ${report.label} · `);
+        row.append(pdf(report, "Ver PDF"));
+        reports.append(row);
+      }
+      detail.append(item("h3", "Informes anteriores de la tienda"), reports);
+    }
   }
   if (asset.latest) {
     detail.append(
@@ -176,7 +227,7 @@ async function selectAsset(assetId: number, connection?: Connection, automatic =
   if (!automatic) selectedAsset = assetId;
   const asset = await api<AssetDetail>(`/assets/${assetId}`);
   if (selectedAsset !== assetId) return;
-  const reading = `${assetId}:${asset.latest?.id}:${asset.latest?.expired}:${asset.revoked}`;
+  const reading = `${assetId}:${asset.latest?.id}:${asset.latest?.expired}:${asset.woocommerce_inventory?.id}:${asset.revoked}`;
   if (!automatic || displayedReading !== reading) {
     displayedReading = reading;
     displayAsset(asset, connection);

@@ -4,22 +4,39 @@ Astro landing page for the 30-day security pilot for small and midsize businesse
 
 ## Run locally
 
-Install Node.js 22.23.4 or newer and npm 9.6.5 or newer. Open this folder in Visual Studio and open its integrated PowerShell terminal at the repository root.
+Install Node.js 22.23.4 or newer and npm 9.6.5 or newer. Open the repository in Visual Studio Code and use its integrated terminal.
 
 ```powershell
-npm ci
-npm run dev
+npm.cmd ci --include=dev
+npm.cmd run dev
 ```
 
-Open [http://localhost:4321](http://localhost:4321), or use the URL printed by Astro. Press **Ctrl+C** to stop the server. If PowerShell restricts the npm script, use `npm.cmd` in place of `npm`.
+Open the [local landing](http://localhost:4321/). Press **Ctrl+C** to stop the server. In Bash, use `npm ci --include=dev` and `npm run dev`. The `npm.cmd` commands above bypass PowerShell's script execution restriction on `npm.ps1`.
 
 To generate the static site, run `npm run build`. Use `npm run preview` to check the contents of `dist/` locally.
 
 ## Seguridad 360 portal
 
-Start Keycloak on `http://localhost:8080` and FastAPI in the Python repository on `127.0.0.1:8766`, then run `npm run dev` here. **Entrar al portal** opens [the customer portal](http://localhost:4321/portal/). Sign in through the local Keycloak realm, then register your company in the customer portal. COODE staff use [the operations console](http://localhost:4321/operacion/). Both share the landing's typography, colors, and components. For the local realm use `localhost:4321` so the registered OpenID Connect callback matches.
+Start with the [backend repository](https://github.com/Juanserazo/coode_bussiness_protection). Its README documents Keycloak, Alembic, FastAPI and the database settings for PyCharm. Use revisions of both repositories that include the WooCommerce changes before testing the lab. Start Keycloak on `http://localhost:8080`, run the backend migrations, start FastAPI on `127.0.0.1:8766`, and then start Astro here.
+
+**Entrar al portal** opens [the customer portal](http://localhost:4321/portal/). Use `localhost:4321` in the browser so the OpenID Connect callback matches. Sign in with Keycloak and create a company or join with a single-use invitation. The [operations console](http://localhost:4321/operacion/) needs a separate account with the operator role. The backend README explains how to grant the role locally. Use a separate browser session to demo the operator and a customer at the same time.
 
 Astro proxies `/api` to FastAPI in development. Set `PORTAL_API_ORIGIN` before starting Astro if the API runs on another local port. The backend checks sessions and authorization before returning company data or PDFs.
+
+| Portal section | What you can do |
+| --- | --- |
+| **Resumen** | Open the latest diagnosis, active domains or company profile. |
+| **Diagnósticos** | Run a public MX, SPF, DMARC, TLS and HTTPS diagnosis on an authorized domain. Use `example.com` for a sample and optionally provide a separate web hostname. Open the PDF from the result or history. |
+| **Dominios** | Register an authorized domain, verify its TXT record, run a one-time certificate review, retire it or reauthorize it. Previous reports are preserved. |
+| **Empresa** | Edit the company name and manage read-only invitations and member access as the owner. |
+| **Tiendas** | Connect an authorized source, view the latest inventory and open WooCommerce trial PDFs. For the synthetic C35 case, create a scenario A store and use **Simular actualización de la fuente** to check the correction. |
+| **Mi cuenta** | See the current username and company role and open account management in Keycloak. The theme switch is saved in the browser. |
+
+### WooCommerce and the demo
+
+Open the [backend repository](https://github.com/Juanserazo/coode_bussiness_protection) on the matching revision and follow its `woocommerce_lab/README.md` to start the shop and collector. In **Tiendas**, register the lab store using **Fuente autorizada mediante clave**. The collector sends versions and active plugins to FastAPI. The store shows **Inventario de WooCommerce**, **Resultado de la revisión**, the latest PDF and links to previous reports. With the collector running, toggling a lab plugin produces a new inventory and a chart in the new PDF. The notice is fictional.
+
+For a separate walkthrough of the three synthetic stores, follow the backend's `demo_stores/README.md`. Use the customer portal to show the case A closure and the operations console to confirm the same state.
 
 For a hosted frontend, set `PUBLIC_PORTAL_ENABLED=true` at build time and route `/api` to FastAPI on the same origin. The GitHub Pages demo uses the default public-only build.
 
@@ -30,12 +47,12 @@ GitHub Actions runs Astro type checking, ESLint, the static build, and Playwrigh
 Run the same checks locally from the repository root.
 
 ```powershell
-npm ci
-npm run check
-npm run lint
-npm run build
-npx playwright install chromium
-npm run test:e2e
+npm.cmd ci --include=dev
+npm.cmd run check
+npm.cmd run lint
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
 ```
 
 On Linux, run `npx playwright install --with-deps chromium` if browser system dependencies are missing.
@@ -82,15 +99,3 @@ Remove-Item Env:PAGES_SITE_URL
 The contact form opens a draft addressed to the COODE team so the visitor can review and send it from their email application.
 
 The booking buttons open a WhatsApp draft for the team selected by the visitor. The logo and contact details are from [COODE Software Solutions](https://www.coode.tech/).
-
-
-In the local customer portal at `http://localhost:4321/portal/`, sign in with Keycloak and create a company or accept a read-only invitation. Owners can manage invitations in **Usuarios y permisos**. In **Activos de mi empresa**, register a hostname you control, publish the TXT challenge, and verify it before reviewing and confirming the web control selection. For a one-time TLS review, select **Certificado y vigencia** and **Una vez**, then choose **Ejecutar revisión del certificado**. The result and its PDF appear in the portal. Other web controls and scheduled monitoring are pending.
-
-
-Under **Diagnóstico puntual**, company owners can enter example.com, optionally set a separate web hostname, and select MX, SPF, DMARC, TLS, and HTTPS. Choose **Ejecutar diagnóstico** to see the findings and open one PDF. This public review does not require a TXT challenge.
-
-
-The customer portal menu separates **Diagnósticos**, **Dominios**, **Empresa**, and **Inventario**. Company owners can change the display name in **Empresa**. In **Dominios**, open a domain's authorization settings to retire it while keeping its reports. To bring it back, open **Dominios retirados**, renew the authorization, and publish the fresh TXT challenge.
-
-
-**Mi cuenta** shows your username and access role and links to your Keycloak account. The sun and moon switch toggles the portal theme and remembers your choice in the browser. The first visit follows the system setting.
